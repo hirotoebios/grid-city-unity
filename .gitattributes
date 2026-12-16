@@ -31,5 +31,3 @@
 *.so filter=lfs diff=lfs merge=lfs -text
 *.dylib filter=lfs diff=lfs merge=lfs -text
 *.bundle filter=lfs diff=lfs merge=lfs -text
-# ゴールデンデータ（TS 版の正解）は大きくなるので LFS
-golden/*.json.gz filter=lfs diff=lfs merge=lfs -text

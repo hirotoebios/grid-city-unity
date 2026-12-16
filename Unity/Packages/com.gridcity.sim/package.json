@@ -1,0 +1,8 @@
+{
+  "name": "com.gridcity.sim",
+  "version": "0.1.0",
+  "displayName": "Grid City Simulation",
+  "description": "グリッド・シティのシミュレーション本体（UnityEngine に依存しない純粋な C#）。three.js 版 power-grid/src/sim を移植したもの。",
+  "unity": "6000.0",
+  "author": { "name": "hirotoebios" }
+}
