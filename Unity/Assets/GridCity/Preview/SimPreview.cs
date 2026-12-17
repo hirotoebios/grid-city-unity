@@ -5,6 +5,7 @@
 using System.Collections.Generic;
 using GridCity.Sim;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Terrain = GridCity.Sim.Terrain;
 
 namespace GridCity.Preview
@@ -61,8 +62,10 @@ namespace GridCity.Preview
 
         static Material NewMat()
         {
-            // URP が設定されていれば URP/Lit、未設定なら Standard（ピンク表示を避ける）
-            var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            // 今のレンダーパイプラインの標準シェーダを使う（URP なら URP/Lit、未設定なら Standard）。
+            // URP が未設定のまま URP/Lit を使うとマゼンタ（ピンク）一色になる。
+            var rp = GraphicsSettings.currentRenderPipeline;
+            var sh = rp != null && rp.defaultShader != null ? rp.defaultShader : Shader.Find("Standard");
             return new Material(sh);
         }
 
@@ -372,6 +375,8 @@ namespace GridCity.Preview
             GUILayout.Label($"需要 {st.Demand:0.0}MW / 供給 {st.Served:0.0}MW   電化率 {(st.Buildings > 0 ? 100.0 * st.PoweredBuildings / st.Buildings : 0):0}%");
             if (_s.Stage < Missions.MISSIONS.Count) GUILayout.Label($"目標: {Missions.MISSIONS[_s.Stage].Title}");
             GUILayout.Label($"1時間の計算 {_tickMs:0.0}ms");
+            if (GraphicsSettings.currentRenderPipeline == null)
+                GUILayout.Label("<color=#ff8080>URP が未設定です。メニュー「Grid City > 初回セットアップ」を実行してください。</color>", new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true });
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(_paused ? "▶ 再開" : "⏸ 一時停止")) _paused = !_paused;
             if (GUILayout.Button("1x")) hoursPerSecond = 1;
