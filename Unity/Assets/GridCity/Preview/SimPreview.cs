@@ -1,6 +1,7 @@
 // M1 の動作確認用プレビュー（仮の見た目）。
 // GridCity.Sim を Unity 上で動かし、地図・建物・設備・電線を簡易な箱で表示する。
 // 本番の見た目・UI（UI Toolkit, Cinemachine, 本格モデル）は M2 で作り直す。
+#nullable enable
 using System.Collections.Generic;
 using GridCity.Sim;
 using UnityEngine;
@@ -27,12 +28,13 @@ namespace GridCity.Preview
         int? _lastPlaced;
         string _msg = "";
         float _tickMs;
+        Light? _sun;
 
         // カメラ
         Vector3 _focus;
         float _yaw = 30, _pitch = 50, _dist = 60;
 
-        static readonly FacilityKind[] Tools =
+        readonly FacilityKind[] _tools =
         {
             FacilityKind.Gt, FacilityKind.Hydro, FacilityKind.Tower, FacilityKind.Substation, FacilityKind.Pole,
             FacilityKind.Solar, FacilityKind.Wind, FacilityKind.Lng, FacilityKind.Control, FacilityKind.Office,
@@ -52,6 +54,9 @@ namespace GridCity.Preview
             var hq = FindHq();
             _focus = hq != null ? new Vector3(hq.X, 0, hq.Z) : new Vector3(_s.Size / 2f, 0, _s.Size / 2f);
             SyncAll();
+            _sun = RenderSettings.sun;
+            if (_sun == null)
+                foreach (var l in Light.GetLights(LightType.Directional, 0)) { _sun = l; break; }
         }
 
         static Material NewMat()
@@ -278,7 +283,7 @@ namespace GridCity.Preview
             cam.transform.position = _focus + rot * new Vector3(0, 0, -_dist);
             cam.transform.LookAt(_focus);
             // 夜は暗く（簡易）
-            var sun = FindFirstObjectByType<Light>();
+            var sun = _sun;
             if (sun != null)
             {
                 int h = _s.Hour % 24;
@@ -377,7 +382,7 @@ namespace GridCity.Preview
             GUILayout.Label("建設（クリックで設置・右ドラッグで回転・ホイールで拡大・中ドラッグで移動）");
             int col = 0;
             GUILayout.BeginHorizontal();
-            foreach (var k in Tools)
+            foreach (var k in _tools)
             {
                 var def = Config.FACILITIES[k];
                 GUI.enabled = Actions.IsUnlocked(_s, k);

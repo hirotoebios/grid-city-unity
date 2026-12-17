@@ -581,7 +581,7 @@ namespace GridCity.Sim
                 : e.Kind == CommKind.Radio ? Config.LINK_CAP_RADIO
                 : e.Kind == CommKind.Sat ? Config.LINK_CAP_SAT
                 : Config.LINK_CAP_LOCAL;
-            var resid = new Dictionary<int, double>();
+            Dictionary<int, double> resid = new Dictionary<int, double>();
             foreach (var e in edges) resid[e.Id] = CapOf(e);
             double Resid(int id) => resid.TryGetValue(id, out var v) ? v : 0;
 
@@ -599,12 +599,12 @@ namespace GridCity.Sim
             }
             int congested = 0;
             int itv = 0;
-            var allAdj = BuildAdj(edges, _ => true);
+            JsMap<int, List<AdjEntry>> allAdj = BuildAdj(edges, _ => true);
             if (roots.Count > 0)
             {
-                var rootSet = new HashSet<int>(roots);
+                HashSet<int> rootSet = new HashSet<int>(roots);
                 // 固定ルート: 指令所からの最短経路木
-                var parentEdge = new Dictionary<int, (int eid, int from)>();
+                Dictionary<int, (int eid, int from)> parentEdge = new Dictionary<int, (int eid, int from)>();
                 var seen = new HashSet<int>(roots);
                 var frontier = new List<int>(roots);
                 while (frontier.Count > 0)

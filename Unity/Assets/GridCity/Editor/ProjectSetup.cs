@@ -1,5 +1,6 @@
 // 初回セットアップ: メニュー「Grid City > 初回セットアップ」で URP の設定とプレビュー用シーンを作る。
 // 設定ファイル（.asset）を手書きせず、エディタ上でコードから作るためのスクリプト。
+#nullable enable
 using System.IO;
 using GridCity.Preview;
 using UnityEditor;
@@ -19,7 +20,10 @@ namespace GridCity.EditorTools
         public static void Setup()
         {
             var urp = EnsureUrp();
+            bool restart = UseInputSystem();
             CreatePreviewScene();
+            if (restart)
+                EditorUtility.DisplayDialog("Grid City", "入力方式を Input System（新方式）に切り替えました。反映にはエディタの再起動が必要です。\nFile > Exit で閉じて、Unity Hub から開き直してください。", "OK");
             Debug.Log($"[GridCity] セットアップ完了: URP={AssetDatabase.GetAssetPath(urp)} シーン={ScenePath}。▶ で再生してください。");
         }
 
@@ -49,6 +53,23 @@ namespace GridCity.EditorTools
             PlayerSettings.colorSpace = ColorSpace.Linear;
             AssetDatabase.SaveAssets();
             return urp;
+        }
+
+        /// <summary>
+        /// 入力方式を Input System パッケージ（新方式）にする（旧 Input Manager は非推奨の警告が出るため）。
+        /// Player 設定の「Active Input Handling」と同じ。変更したら true（再起動が必要）。
+        /// </summary>
+        static bool UseInputSystem()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets.Length == 0) return false;
+            var so = new SerializedObject(assets[0]);
+            var prop = so.FindProperty("activeInputHandler");
+            if (prop == null || prop.intValue == 1) return false;
+            prop.intValue = 1; // 0 = Input Manager（旧）, 1 = Input System（新）, 2 = 両方
+            so.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+            return true;
         }
 
         static void CreatePreviewScene()
