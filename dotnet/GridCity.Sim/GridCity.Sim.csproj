@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unity の com.gridcity.sim パッケージのソースを、そのまま .NET でもビルド・テストするためのプロジェクト。
+       Unity と同じく netstandard2.1 / C# 9 でコンパイルする。 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>GridCity.Sim</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Unity/Packages/com.gridcity.sim/Runtime/**/*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+{
+    "name": "GridCity.Editor",
+    "rootNamespace": "GridCity.EditorTools",
+    "references": ["GridCity.Sim", "GridCity.Preview", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

@@ -1,0 +1,7 @@
+{
+    "name": "GridCity.Preview",
+    "rootNamespace": "GridCity.Preview",
+    "references": ["GridCity.Sim"],
+    "autoReferenced": true,
+    "noEngineReferences": false
+}
